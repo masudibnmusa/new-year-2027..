@@ -1,0 +1,43 @@
+@import 'tailwindcss';
+
+/* The page runs from midnight (top) to the first sunrise of 2027 (bottom). */
+@theme {
+  --font-display: 'Shrikhand', serif;
+  --font-sans: 'Figtree Variable', system-ui, sans-serif;
+  --color-midnight: #0a1633;
+  --color-night: #16295a;
+  --color-dusk: #4a2f63;
+  --color-coral: #f2705b;
+  --color-marigold: #ffb93b;
+  --color-dawn: #ffe3bd;
+  --color-paper: #fff8ec;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; background: var(--color-midnight); }
+  body { @apply bg-midnight font-sans text-paper antialiased; }
+  :focus-visible { outline: 3px solid var(--color-marigold); outline-offset: 3px; }
+  .on-dawn :focus-visible { outline-color: var(--color-midnight); }
+  button:not(:disabled) { cursor: pointer; }
+}
+
+@utility field {
+  @apply w-full rounded-xl border-2 px-4 py-3 text-base;
+}
+
+@utility btn {
+  @apply inline-flex min-h-12 items-center justify-center rounded-full px-6 py-3 font-bold transition-colors disabled:opacity-60;
+}
+
+/* "2027" as an outline that fills with light during the last 24 hours. */
+.year {
+  -webkit-text-stroke: 2px var(--color-marigold);
+  color: transparent;
+  background: linear-gradient(to top, var(--color-coral), var(--color-marigold) var(--fill), transparent var(--fill));
+  background-clip: text;
+  -webkit-background-clip: text;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
