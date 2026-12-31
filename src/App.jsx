@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import FirstMorning from './components/FirstMorning.jsx'
 import Hero from './components/Hero.jsx'
 import SendWish from './components/SendWish.jsx'
 import WishWall from './components/WishWall.jsx'
@@ -22,9 +23,7 @@ export default function App() {
       {/* A new personal link starts again from its unlit fuse. */}
       <Hero key={JSON.stringify(greeting)} greeting={greeting} />
       <SendWish />
-      <div aria-hidden="true" className="sunrise">
-        <div className="sun" />
-      </div>
+      <FirstMorning />
       <WishWall />
     </main>
   )

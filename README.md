@@ -5,6 +5,7 @@ A wish site built with React, Tailwind CSS and Node.js (Express).
 - Countdown to midnight in Bangladesh (UTC+6), the same moment for every visitor; "2027" is a sign of light bulbs that fills up over the last 24 hours, then counts down the last ten seconds
 - Eight kinds of firework over a city skyline. Tap the sky to launch one, hold for a bigger one, or start the finale. Sound is optional and off by default
 - Personal wish links that open with a fuse to light (the names, message and firework stay in the URL hash and never reach the server)
+- A river scene between the two halves of the page: scrolling turns the last night of 2026 into the first morning of 2027. Drawn in code, with no image files
 - A shared wish wall where every wish can be set off, stored in `data/wishes.json` locally and in Upstash Redis on Vercel
 
 ## Develop

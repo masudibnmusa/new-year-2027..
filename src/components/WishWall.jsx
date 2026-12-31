@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { flyPlane } from '../paperPlane.js'
 import Fireworks from './Fireworks.jsx'
 
 const TONES = ['bg-white text-ink', 'bg-deep text-foam', 'bg-flare text-ink', 'bg-plum text-white']
@@ -22,6 +23,9 @@ export default function WishWall() {
   const [status, setStatus] = useState({ text: '', error: false })
   const [newId, setNewId] = useState(null)
   const skyRef = useRef(null)
+  const planeRef = useRef(null)
+  const formRef = useRef(null)
+  const newCardRef = useRef(null)
 
   // The canvas covers the viewport, so viewport coordinates can be used as they are.
   const setOff = (element, size) => {
@@ -44,11 +48,23 @@ export default function WishWall() {
     }
   }, [])
 
+  // A new wish flies from the form to its place on the wall, then goes off.
+  useEffect(() => {
+    if (!newId || !newCardRef.current) return
+    const card = newCardRef.current
+    const land = () => setOff(card, 1.5)
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return land()
+    // offset sizes, because the card itself is still scaled down by its entrance.
+    const list = card.parentElement.getBoundingClientRect()
+    const form = formRef.current.getBoundingClientRect()
+    const to = { x: list.left + card.offsetWidth / 2, y: list.top + card.offsetHeight / 2 }
+    return flyPlane(planeRef.current, { x: form.right - 60, y: form.bottom - 24 }, to, land)
+  }, [newId])
+
   const onChange = (event) => setForm({ ...form, [event.target.name]: event.target.value })
 
   const submit = async (event) => {
     event.preventDefault()
-    const formElement = event.currentTarget
     setSending(true)
     setStatus({ text: '', error: false })
     try {
@@ -59,7 +75,6 @@ export default function WishWall() {
       })
       setWishes((list) => [wish, ...list])
       setNewId(wish.id)
-      setOff(formElement, 1.5)
       setForm((current) => ({ ...current, text: '' }))
       setStatus({ text: 'Your wish is on the wall.', error: false })
     } catch (err) {
@@ -71,15 +86,16 @@ export default function WishWall() {
   }
 
   return (
-    <section id="wall" className="on-gold bg-gold px-5 pt-10 pb-24 text-ink sm:pb-32">
+    <section id="wall" className="on-gold relative z-1 bg-gold px-5 pt-16 pb-24 text-ink sm:pb-32">
       <div className="pointer-events-none fixed inset-0 z-20">
         <Fireworks ref={skyRef} day />
+        <canvas ref={planeRef} aria-hidden="true" className="absolute inset-0 size-full" />
       </div>
       <div className="mx-auto max-w-6xl">
         <h2 className="font-display text-4xl leading-tight text-balance sm:text-6xl">The first morning’s wish wall</h2>
         <p className="mt-5 max-w-xl text-lg leading-relaxed">What do you hope 2027 holds? Everyone who visits can read what you leave here. Tap any wish to set it off.</p>
 
-        <form onSubmit={submit} className="mt-10 grid items-end gap-5 md:grid-cols-[1fr_2fr_auto]">
+        <form ref={formRef} onSubmit={submit} className="mt-10 grid items-end gap-5 md:grid-cols-[1fr_2fr_auto]">
           <label className="block">
             <span className="mb-2 block font-semibold">Name</span>
             <input className={field} name="name" value={form.name} onChange={onChange} maxLength={40} required autoComplete="given-name" />
@@ -97,7 +113,7 @@ export default function WishWall() {
         {wishes.length > 0 && (
           <ul className="mt-8 gap-5 sm:columns-2 lg:columns-3">
             {wishes.map((wish) => (
-              <li key={wish.id} className={`mb-5 break-inside-avoid ${wish.id === newId ? 'arrive' : ''}`}>
+              <li key={wish.id} ref={wish.id === newId ? newCardRef : null} className={`mb-5 break-inside-avoid ${wish.id === newId ? 'arrive' : ''}`}>
                 <button type="button" onClick={(event) => setOff(event.currentTarget, 1)} className={`wish block w-full rounded-2xl p-6 text-left ${toneFor(wish.id)}`}>
                   <span className="block text-xl leading-snug font-medium text-pretty break-words">{wish.text}</span>
                   <span className="mt-4 block font-bold break-words">{wish.name}</span>

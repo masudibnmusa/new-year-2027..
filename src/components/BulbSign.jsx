@@ -117,6 +117,7 @@ export default function BulbSign({ text, fill }) {
       if (stopped) return
       width = box.clientWidth
       height = box.clientHeight
+      if (!width || !height) return
       step = Math.max(4, width / 125)
       const dpr = Math.min(window.devicePixelRatio || 1, 2)
       canvas.width = (width + EDGE * 2) * dpr
