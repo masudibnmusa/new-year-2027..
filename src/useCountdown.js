@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
-// No timezone given, so this is midnight wherever the visitor is.
-const MIDNIGHT = new Date(2027, 0, 1).getTime()
+// Midnight in Bangladesh (UTC+6) for every visitor, whatever their own timezone.
+const MIDNIGHT = Date.parse('2027-01-01T00:00:00+06:00')
 const DAY = 86_400_000
 
 export function useCountdown() {
@@ -16,6 +16,7 @@ export function useCountdown() {
   const seconds = Math.ceil(left / 1000)
   return {
     arrived: left === 0,
+    seconds,
     // 0 → 1 across the final day of 2026
     progress: Math.min(1, Math.max(0, 1 - left / DAY)),
     parts: [

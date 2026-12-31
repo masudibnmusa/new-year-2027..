@@ -2,42 +2,86 @@
 
 /* The page runs from midnight (top) to the first sunrise of 2027 (bottom). */
 @theme {
-  --font-display: 'Shrikhand', serif;
+  --font-display: 'Dela Gothic One', system-ui, sans-serif;
   --font-sans: 'Figtree Variable', system-ui, sans-serif;
-  --color-midnight: #0a1633;
-  --color-night: #16295a;
-  --color-dusk: #4a2f63;
-  --color-coral: #f2705b;
-  --color-marigold: #ffb93b;
-  --color-dawn: #ffe3bd;
-  --color-paper: #fff8ec;
+  --color-ink: #03161f;
+  --color-deep: #06303c;
+  --color-lagoon: #0d5563;
+  --color-mist: #a9d4d2;
+  --color-foam: #eafaf5;
+  --color-flare: #ff4d6d;
+  --color-tangerine: #ff8a3c;
+  --color-gold: #ffc83d;
+  --color-plum: #5a1846;
 }
 
 @layer base {
-  html { scroll-behavior: smooth; background: var(--color-midnight); }
-  body { @apply bg-midnight font-sans text-paper antialiased; }
-  :focus-visible { outline: 3px solid var(--color-marigold); outline-offset: 3px; }
-  .on-dawn :focus-visible { outline-color: var(--color-midnight); }
+  html { scroll-behavior: smooth; background: var(--color-ink); }
+  body { @apply bg-ink font-sans text-foam antialiased; }
+  :focus-visible { outline: 3px solid var(--color-foam); outline-offset: 3px; }
+  .on-gold :focus-visible { outline-color: var(--color-ink); }
   button:not(:disabled) { cursor: pointer; }
 }
 
 @utility field {
-  @apply w-full rounded-xl border-2 px-4 py-3 text-base;
+  @apply w-full rounded-xl border-2 px-4 py-3 text-base transition-colors;
 }
 
 @utility btn {
-  @apply inline-flex min-h-12 items-center justify-center rounded-full px-6 py-3 font-bold transition-colors disabled:opacity-60;
+  @apply inline-flex min-h-12 items-center justify-center rounded-full px-6 py-3 font-bold transition-[color,background-color,border-color,scale] active:scale-95 disabled:opacity-60;
 }
 
-/* "2027" as an outline that fills with light during the last 24 hours. */
-.year {
-  -webkit-text-stroke: 2px var(--color-marigold);
-  color: transparent;
-  background: linear-gradient(to top, var(--color-coral), var(--color-marigold) var(--fill), transparent var(--fill));
-  background-clip: text;
-  -webkit-background-clip: text;
+@layer components {
+  .sky { background: linear-gradient(var(--color-ink), var(--color-deep) 60%, var(--color-lagoon)); }
+
+  /* Keeps words readable while sparks pass behind them. */
+  .glow-text { text-shadow: 0 0 3px var(--color-ink), 0 1px 14px var(--color-ink); }
+
+  .sunrise {
+    position: relative;
+    height: clamp(16rem, 48vw, 34rem);
+    overflow: hidden;
+    background: linear-gradient(var(--color-deep), var(--color-plum) 38%, var(--color-flare) 74%, var(--color-tangerine));
+  }
+  .sun {
+    position: absolute;
+    left: 50%;
+    top: 45%;
+    width: 160vw;
+    aspect-ratio: 1;
+    translate: -50% 0;
+    border-radius: 50%;
+    background: var(--color-gold);
+  }
+
+  .wish { transition: rotate 200ms ease-out, scale 200ms ease-out; }
+  .wish:hover { rotate: -1.2deg; scale: 1.03; }
+  .wish:active { scale: 0.96; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .tick { animation: tick 260ms cubic-bezier(0.2, 0.8, 0.3, 1); }
+  .arrive { animation: arrive 600ms cubic-bezier(0.2, 1.3, 0.4, 1); }
+  .fuse { animation: fuse 1.8s ease-in-out infinite; }
+
+  /* The sun comes up as the page scrolls past it. */
+  @supports (animation-timeline: view()) {
+    .sunrise { view-timeline: --sunrise; }
+    .sun {
+      animation: rise linear both;
+      animation-timeline: --sunrise;
+      animation-range: cover 5% cover 55%;
+    }
+  }
+}
+
+@keyframes tick { from { transform: translateY(-45%); opacity: 0; } }
+@keyframes arrive { from { transform: scale(0.5) rotate(-6deg); opacity: 0; } }
+@keyframes fuse { 50% { box-shadow: 0 0 0 12px rgb(255 77 109 / 0.25); } }
+@keyframes rise { from { transform: translateY(35%); } }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .wish { transition: none; }
+  .wish:is(:hover, :active) { rotate: none; scale: none; }
 }

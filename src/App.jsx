@@ -19,8 +19,12 @@ export default function App() {
 
   return (
     <main>
-      <Hero greeting={greeting} />
+      {/* A new personal link starts again from its unlit fuse. */}
+      <Hero key={JSON.stringify(greeting)} greeting={greeting} />
       <SendWish />
+      <div aria-hidden="true" className="sunrise">
+        <div className="sun" />
+      </div>
       <WishWall />
     </main>
   )
