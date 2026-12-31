@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import Fireworks from './Fireworks.jsx'
 
-const TONES = ['bg-paper text-midnight', 'bg-midnight text-paper', 'bg-marigold text-midnight', 'bg-dusk text-paper']
-const field = 'field border-midnight/40 bg-paper text-midnight'
+const TONES = ['bg-white text-ink', 'bg-deep text-foam', 'bg-flare text-ink', 'bg-plum text-white']
+const field = 'field border-ink/60 bg-white text-ink hover:border-ink'
 
 // Tone comes from the id so a wish keeps its colour as new ones arrive.
 const toneFor = (id) => TONES[parseInt(id.slice(0, 4), 16) % TONES.length]
@@ -19,6 +20,14 @@ export default function WishWall() {
   const [form, setForm] = useState({ name: '', text: '' })
   const [sending, setSending] = useState(false)
   const [status, setStatus] = useState({ text: '', error: false })
+  const [newId, setNewId] = useState(null)
+  const skyRef = useRef(null)
+
+  // The canvas covers the viewport, so viewport coordinates can be used as they are.
+  const setOff = (element, size) => {
+    const box = element.getBoundingClientRect()
+    skyRef.current.launch({ x: box.left + box.width / 2, y: box.top + box.height / 2, size, instant: true })
+  }
 
   useEffect(() => {
     let active = true
@@ -39,6 +48,7 @@ export default function WishWall() {
 
   const submit = async (event) => {
     event.preventDefault()
+    const formElement = event.currentTarget
     setSending(true)
     setStatus({ text: '', error: false })
     try {
@@ -48,6 +58,8 @@ export default function WishWall() {
         body: JSON.stringify(form),
       })
       setWishes((list) => [wish, ...list])
+      setNewId(wish.id)
+      setOff(formElement, 1.5)
       setForm((current) => ({ ...current, text: '' }))
       setStatus({ text: 'Your wish is on the wall.', error: false })
     } catch (err) {
@@ -59,10 +71,13 @@ export default function WishWall() {
   }
 
   return (
-    <section id="wall" className="on-dawn bg-dawn px-5 py-20 text-midnight sm:py-28">
+    <section id="wall" className="on-gold bg-gold px-5 pt-10 pb-24 text-ink sm:pb-32">
+      <div className="pointer-events-none fixed inset-0 z-20">
+        <Fireworks ref={skyRef} day />
+      </div>
       <div className="mx-auto max-w-6xl">
-        <h2 className="font-display text-4xl text-balance sm:text-6xl">The first morning’s wish wall</h2>
-        <p className="mt-5 max-w-xl text-lg leading-relaxed">What do you hope 2027 holds? Everyone who visits can read what you leave here.</p>
+        <h2 className="font-display text-4xl leading-tight text-balance sm:text-6xl">The first morning’s wish wall</h2>
+        <p className="mt-5 max-w-xl text-lg leading-relaxed">What do you hope 2027 holds? Everyone who visits can read what you leave here. Tap any wish to set it off.</p>
 
         <form onSubmit={submit} className="mt-10 grid items-end gap-5 md:grid-cols-[1fr_2fr_auto]">
           <label className="block">
@@ -73,18 +88,20 @@ export default function WishWall() {
             <span className="mb-2 block font-semibold">Wish</span>
             <input className={field} name="text" value={form.text} onChange={onChange} maxLength={200} required autoComplete="off" />
           </label>
-          <button disabled={sending} className="btn bg-midnight text-paper hover:bg-dusk">
+          <button disabled={sending} className="btn bg-ink text-foam hover:bg-plum">
             {sending ? 'Posting…' : 'Post wish'}
           </button>
         </form>
-        <p role="status" className={`mt-3 min-h-6 font-semibold ${status.error ? 'text-red-800' : ''}`}>{status.text}</p>
+        <p role="status" className={`mt-3 min-h-6 font-semibold ${status.error ? 'text-red-900' : ''}`}>{status.text}</p>
 
         {wishes.length > 0 && (
           <ul className="mt-8 gap-5 sm:columns-2 lg:columns-3">
             {wishes.map((wish) => (
-              <li key={wish.id} className={`mb-5 break-inside-avoid rounded-2xl p-6 ${toneFor(wish.id)}`}>
-                <p className="text-xl leading-snug text-pretty break-words">{wish.text}</p>
-                <p className="mt-4 font-bold break-words">{wish.name}</p>
+              <li key={wish.id} className={`mb-5 break-inside-avoid ${wish.id === newId ? 'arrive' : ''}`}>
+                <button type="button" onClick={(event) => setOff(event.currentTarget, 1)} className={`wish block w-full rounded-2xl p-6 text-left ${toneFor(wish.id)}`}>
+                  <span className="block text-xl leading-snug font-medium text-pretty break-words">{wish.text}</span>
+                  <span className="mt-4 block font-bold break-words">{wish.name}</span>
+                </button>
               </li>
             ))}
           </ul>
